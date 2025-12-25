@@ -31,6 +31,8 @@ var excelReadSheetArgumentsSchema = z.Struct(z.Shape{
 func AddExcelReadSheetTool(server *server.MCPServer) {
 	server.AddTool(mcp.NewTool("excel_read_sheet",
 		mcp.WithDescription("Read values from Excel sheet with pagination."),
+		mcp.WithTitleAnnotation("Read Excel Sheet"),
+		mcp.WithReadOnlyHintAnnotation(true),
 		mcp.WithString("fileAbsolutePath",
 			mcp.Required(),
 			mcp.Description("Absolute path to the Excel file"),

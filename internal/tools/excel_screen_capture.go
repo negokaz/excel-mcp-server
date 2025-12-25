@@ -26,6 +26,8 @@ var ExcelScreenCaptureArgumentsSchema = z.Struct(z.Shape{
 func AddExcelScreenCaptureTool(server *server.MCPServer) {
 	server.AddTool(mcp.NewTool("excel_screen_capture",
 		mcp.WithDescription("[Windows only] Take a screenshot of the Excel sheet with pagination."),
+		mcp.WithTitleAnnotation("Capture Excel Screenshot"),
+		mcp.WithReadOnlyHintAnnotation(true),
 		mcp.WithString("fileAbsolutePath",
 			mcp.Required(),
 			mcp.Description("Absolute path to the Excel file"),

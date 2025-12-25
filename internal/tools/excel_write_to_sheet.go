@@ -31,6 +31,8 @@ var excelWriteToSheetArgumentsSchema = z.Struct(z.Shape{
 func AddExcelWriteToSheetTool(server *server.MCPServer) {
 	server.AddTool(mcp.NewTool("excel_write_to_sheet",
 		mcp.WithDescription("Write values to the Excel sheet"),
+		mcp.WithTitleAnnotation("Write to Excel Sheet"),
+		mcp.WithDestructiveHintAnnotation(true),
 		mcp.WithString("fileAbsolutePath",
 			mcp.Required(),
 			mcp.Description("Absolute path to the Excel file"),

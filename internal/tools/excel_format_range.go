@@ -57,6 +57,8 @@ var excelFormatRangeArgumentsSchema = z.Struct(z.Shape{
 func AddExcelFormatRangeTool(server *server.MCPServer) {
 	server.AddTool(mcp.NewTool("excel_format_range",
 		mcp.WithDescription("Format cells in the Excel sheet with style information"),
+		mcp.WithTitleAnnotation("Format Excel Range"),
+		mcp.WithDestructiveHintAnnotation(true),
 		mcp.WithString("fileAbsolutePath",
 			mcp.Required(),
 			mcp.Description("Absolute path to the Excel file"),

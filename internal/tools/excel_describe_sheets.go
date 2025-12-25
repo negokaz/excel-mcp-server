@@ -22,6 +22,8 @@ var excelDescribeSheetsArgumentsSchema = z.Struct(z.Shape{
 func AddExcelDescribeSheetsTool(server *server.MCPServer) {
 	server.AddTool(mcp.NewTool("excel_describe_sheets",
 		mcp.WithDescription("List all sheet information of specified Excel file"),
+		mcp.WithTitleAnnotation("Describe Excel Sheets"),
+		mcp.WithReadOnlyHintAnnotation(true),
 		mcp.WithString("fileAbsolutePath",
 			mcp.Required(),
 			mcp.Description("Absolute path to the Excel file"),

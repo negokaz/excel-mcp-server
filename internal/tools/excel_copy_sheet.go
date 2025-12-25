@@ -27,6 +27,8 @@ var excelCopySheetArgumentsSchema = z.Struct(z.Shape{
 func AddExcelCopySheetTool(server *server.MCPServer) {
 	server.AddTool(mcp.NewTool("excel_copy_sheet",
 		mcp.WithDescription("Copy existing sheet to a new sheet"),
+		mcp.WithTitleAnnotation("Copy Excel Sheet"),
+		mcp.WithDestructiveHintAnnotation(true),
 		mcp.WithString("fileAbsolutePath",
 			mcp.Required(),
 			mcp.Description("Absolute path to the Excel file"),

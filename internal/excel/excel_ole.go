@@ -508,6 +508,10 @@ func (o *OleWorksheet) GetCellStyle(cell string) (*CellStyle, error) {
 	return style, nil
 }
 
+func (o *OleWorksheet) GetHyperLink(cell string) (string, bool, error) {
+	return "", false, fmt.Errorf("GetHyperLink is not supported in OLE backend")
+}
+
 // bgrToRgb converts BGR color format to RGB hex string
 func bgrToRgb(bgrColor float64) string {
 	bgrColorInt := int32(bgrColor)

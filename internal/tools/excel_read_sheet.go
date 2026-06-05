@@ -18,6 +18,7 @@ type ExcelReadSheetArguments struct {
 	Range            string `zog:"range"`
 	ShowFormula      bool   `zog:"showFormula"`
 	ShowStyle        bool   `zog:"showStyle"`
+	ShowHyperlink    bool   `zog:"showHyperlink"`
 }
 
 var excelReadSheetArgumentsSchema = z.Struct(z.Shape{
@@ -26,11 +27,16 @@ var excelReadSheetArgumentsSchema = z.Struct(z.Shape{
 	"range":            z.String(),
 	"showFormula":      z.Bool().Default(false),
 	"showStyle":        z.Bool().Default(false),
+	"showHyperlink":    z.Bool().Default(false),
 })
 
 func AddExcelReadSheetTool(server *server.MCPServer) {
 	server.AddTool(mcp.NewTool("excel_read_sheet",
-		mcp.WithDescription("Read values from Excel sheet with pagination."),
+		mcp.WithDescription("Read values from Excel sheet with pagination. "+
+			"Supports optional features via boolean flags: "+
+			"showFormula (show cell formulas), "+
+			"showStyle (show cell formatting/style), "+
+			"showHyperlink (show hyperlink URLs — set this to true whenever the user asks about links, URLs, or hyperlinks in cells)."),
 		mcp.WithString("fileAbsolutePath",
 			mcp.Required(),
 			mcp.Description("Absolute path to the Excel file"),
@@ -48,6 +54,9 @@ func AddExcelReadSheetTool(server *server.MCPServer) {
 		mcp.WithBoolean("showStyle",
 			mcp.Description("Show style information for cells"),
 		),
+		mcp.WithBoolean("showHyperlink",
+			mcp.Description("Show hyperlink URLs for cells. Set to true when the user asks about hyperlinks, links, or URLs in cells. Adds a Hyperlinks table below the sheet data showing the URL for each linked cell."),
+		),
 	), handleReadSheet)
 }
 
@@ -56,10 +65,10 @@ func handleReadSheet(ctx context.Context, request mcp.CallToolRequest) (*mcp.Cal
 	if issues := excelReadSheetArgumentsSchema.Parse(request.Params.Arguments, &args); len(issues) != 0 {
 		return imcp.NewToolResultZogIssueMap(issues), nil
 	}
-	return readSheet(args.FileAbsolutePath, args.SheetName, args.Range, args.ShowFormula, args.ShowStyle)
+	return readSheet(args.FileAbsolutePath, args.SheetName, args.Range, args.ShowFormula, args.ShowStyle, args.ShowHyperlink)
 }
 
-func readSheet(fileAbsolutePath string, sheetName string, valueRange string, showFormula bool, showStyle bool) (*mcp.CallToolResult, error) {
+func readSheet(fileAbsolutePath string, sheetName string, valueRange string, showFormula bool, showStyle bool, showHyperlink bool) (*mcp.CallToolResult, error) {
 	config, issues := LoadConfig()
 	if issues != nil {
 		return imcp.NewToolResultZogIssueMap(issues), nil
@@ -132,8 +141,19 @@ func readSheet(fileAbsolutePath string, sheetName string, valueRange string, sho
 		return nil, err
 	}
 
+	var hyperlinkTable *string
+	if showHyperlink {
+		hyperlinkTable, err = CreateHTMLTableOfHyperlinks(worksheet, startCol, startRow, endCol, endRow)
+		if err != nil {
+			return nil, err
+		}
+	}
+
 	result := "<h2>Read Sheet</h2>\n"
 	result += *table + "\n"
+	if showHyperlink && hyperlinkTable != nil {
+		result += *hyperlinkTable + "\n"
+	}
 	result += "<h2>Metadata</h2>\n"
 	result += "<ul>\n"
 	result += fmt.Sprintf("<li>backend: %s</li>\n", workbook.GetBackendName())

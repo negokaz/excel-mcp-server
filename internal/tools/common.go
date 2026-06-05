@@ -337,6 +337,34 @@ func CreateHTMLTableOfValues(worksheet excel.Worksheet, startCol int, startRow i
 	})
 }
 
+func CreateHTMLTableOfHyperlinks(worksheet excel.Worksheet, startCol int, startRow int, endCol int, endRow int) (*string, error) {
+	var result strings.Builder
+	result.WriteString("<h2>Hyperlinks</h2>\n")
+	result.WriteString("<table>\n<tr><th></th>")
+	for col := startCol; col <= endCol; col++ {
+		name, _ := excelize.ColumnNumberToName(col)
+		result.WriteString(fmt.Sprintf("<th>%s</th>", name))
+	}
+	result.WriteString("</tr>\n")
+	for row := startRow; row <= endRow; row++ {
+		result.WriteString("<tr>")
+		result.WriteString(fmt.Sprintf("<th>%d</th>", row))
+		for col := startCol; col <= endCol; col++ {
+			axis, _ := excelize.CoordinatesToCellName(col, row)
+			url, hasLink, err := worksheet.GetHyperLink(axis)
+			if err != nil || !hasLink {
+				result.WriteString("<td></td>")
+			} else {
+				result.WriteString(fmt.Sprintf("<td><a href=\"%s\">%s</a></td>", html.EscapeString(url), html.EscapeString(url)))
+			}
+		}
+		result.WriteString("</tr>\n")
+	}
+	result.WriteString("</table>")
+	str := result.String()
+	return &str, nil
+}
+
 func CreateHTMLTableOfFormula(worksheet excel.Worksheet, startCol int, startRow int, endCol int, endRow int) (*string, error) {
 	return createHTMLTable(startCol, startRow, endCol, endRow, func(cellRange string) (string, error) {
 		return worksheet.GetFormula(cellRange)

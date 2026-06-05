@@ -239,6 +239,17 @@ func (w *ExcelizeWorksheet) SetCellStyle(cell string, style *CellStyle) error {
 	return nil
 }
 
+func (w *ExcelizeWorksheet) GetHyperLink(cell string) (string, bool, error) {
+	hasLink, link, err := w.file.GetCellHyperLink(w.sheetName, cell)
+	if err != nil {
+		return "", false, fmt.Errorf("failed to get hyperlink: %w", err)
+	}
+	if !hasLink {
+		return "", false, nil
+	}
+	return link, true, nil
+}
+
 func convertCellStyleToExcelizeStyle(style *CellStyle) *excelize.Style {
 	result := &excelize.Style{}
 

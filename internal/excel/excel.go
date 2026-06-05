@@ -49,6 +49,9 @@ type Worksheet interface {
 	GetCellStyle(cell string) (*CellStyle, error)
 	// SetCellStyle sets style for the specified cell.
 	SetCellStyle(cell string, style *CellStyle) error
+	// GetHyperLink gets the hyperlink URL from the specified cell.
+	// Returns the URL and true if a hyperlink exists, or empty string and false if not.
+	GetHyperLink(cell string) (string, bool, error)
 }
 
 type Table struct {

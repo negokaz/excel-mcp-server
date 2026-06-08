@@ -4,6 +4,13 @@
   "description": "An MCP server that reads and writes spreadsheet data to MS Excel file",
   "author": "negokaz",
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/negokaz/excel-mcp-server.git"
+  },
+  "bugs": {
+    "url": "https://github.com/negokaz/excel-mcp-server/issues"
+  },
   "bin": {
     "excel-mcp-server": "dist/launcher.js"
   },

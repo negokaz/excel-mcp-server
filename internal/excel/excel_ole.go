@@ -32,14 +32,16 @@ func NewExcelOle(absolutePath string) (*OleExcel, func(), error) {
 
 	unknown, err := oleutil.GetActiveObject("Excel.Application")
 	if err != nil {
+		ole.CoUninitialize()
+		runtime.UnlockOSThread()
 		return nil, func() {}, err
 	}
 	excel, err := unknown.QueryInterface(ole.IID_IDispatch)
 	if err != nil {
+		ole.CoUninitialize()
+		runtime.UnlockOSThread()
 		return nil, func() {}, err
 	}
-	oleutil.MustPutProperty(excel, "ScreenUpdating", false)
-	oleutil.MustPutProperty(excel, "EnableEvents", false)
 	workbooks := oleutil.MustGetProperty(excel, "Workbooks").ToIDispatch()
 	c := oleutil.MustGetProperty(workbooks, "Count").Val
 	for i := 1; i <= int(c); i++ {
@@ -50,6 +52,8 @@ func NewExcelOle(absolutePath string) (*OleExcel, func(), error) {
 			// If a workbook is opened through a WOPI URL, its absolute file path cannot be retrieved.
 			// If the absolutePath is not writable, it assumes that the workbook has opened by WOPI.
 			if FileIsNotWritable(absolutePath) {
+				oleutil.MustPutProperty(excel, "ScreenUpdating", false)
+				oleutil.MustPutProperty(excel, "EnableEvents", false)
 				return &OleExcel{application: excel, workbook: workbook}, func() {
 					oleutil.MustPutProperty(excel, "EnableEvents", true)
 					oleutil.MustPutProperty(excel, "ScreenUpdating", true)
@@ -63,6 +67,8 @@ func NewExcelOle(absolutePath string) (*OleExcel, func(), error) {
 				// This workbook might not be specified with the absolutePath
 			}
 		} else if normalizePath(fullName) == normalizePath(absolutePath) {
+			oleutil.MustPutProperty(excel, "ScreenUpdating", false)
+			oleutil.MustPutProperty(excel, "EnableEvents", false)
 			return &OleExcel{application: excel, workbook: workbook}, func() {
 				oleutil.MustPutProperty(excel, "EnableEvents", true)
 				oleutil.MustPutProperty(excel, "ScreenUpdating", true)
@@ -73,7 +79,12 @@ func NewExcelOle(absolutePath string) (*OleExcel, func(), error) {
 				runtime.UnlockOSThread()
 			}, nil
 		}
+		workbook.Release()
 	}
+	workbooks.Release()
+	excel.Release()
+	ole.CoUninitialize()
+	runtime.UnlockOSThread()
 	return nil, func() {}, fmt.Errorf("workbook not found: %s", absolutePath)
 }
 

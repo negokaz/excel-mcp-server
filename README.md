@@ -7,7 +7,7 @@
 </a>
 
 [![NPM Version](https://img.shields.io/npm/v/@negokaz/excel-mcp-server)](https://www.npmjs.com/package/@negokaz/excel-mcp-server)
-[![smithery badge](https://smithery.ai/badge/@negokaz/excel-mcp-server)](https://smithery.ai/server/@negokaz/excel-mcp-server)
+[![Listed on Skillselion](https://skillselion.com/badge/mcp/tool/io.github.negokaz/excel-mcp-server.svg)](https://skillselion.com/mcp/tool/io.github.negokaz/excel-mcp-server)
 
 A Model Context Protocol (MCP) server that reads and writes MS Excel data.
 
